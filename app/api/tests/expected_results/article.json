@@ -313,6 +313,7 @@
                                 "width": 1920,
                                 "height": 1080,
                                 "duration": 10.0,
+                                "created_at": "2000-01-01T00:00:00Z",
                                 "subtitles_file": null,
                                 "subtitles_file_full_url": null,
                                 "chapters_file": null,
