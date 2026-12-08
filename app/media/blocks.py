@@ -90,6 +90,7 @@ class MediaChooserBlock(AbstractMediaChooserBlock):
             "width": value.width,
             "height": value.height,
             "duration": value.duration,
+            "created_at": value.created_at,
             "subtitles_file": value.subtitles_file_url,
             "chapters_file": value.chapters_file_url,
         }

@@ -451,6 +451,9 @@ class APIResponseTest(WagtailPageTestCase):
                     normalized[key] = "UUID_PLACEHOLDER"
                 elif key == "uid" and isinstance(value, int):
                     normalized[key] = "ALERT_UID"
+                elif key == "created_at" and isinstance(value, str):
+                    datetime.fromisoformat(value)
+                    normalized[key] = "CREATED_AT_PLACEHOLDER"
                 elif key in [
                     "url",
                     "download_url",
