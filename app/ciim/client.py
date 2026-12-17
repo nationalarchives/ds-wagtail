@@ -138,11 +138,11 @@ class CIIMClient(SimpleJsonApiClient):
         results = client._extract_details(client.get(path="/get"))
         return results[0] if results else None
 
-    def find_by_reference(self, reference: str) -> list[dict]:
+    def find_by_reference(self, reference: str, size: int = 10) -> list[dict]:
         """
         Look up records by exact catalogue reference.
         """
-        client = CIIMClient(default_params={"size": 5})
+        client = CIIMClient(default_params={"size": size})
         client.params["filter"] = [
             "@datatype.base:record",
             f"referenceNumber:{reference}",
@@ -151,21 +151,14 @@ class CIIMClient(SimpleJsonApiClient):
 
     def search_records(self, term: str, size: int = 10) -> list[dict]:
         """
-        Search for records by IAID or free-text search term.
-
-        An IAID-shaped term is resolved with an exact lookup first. Otherwise
-        records with exactly matching catalogue reference are listed ahead of
-        the keyword search results.
+        Look up an IAID or filter records by catalogue reference.
         """
         term = " ".join((term or "").split())
         if not term:
             return []
 
-        if IAID_PATTERN.match(term) and (record := self.find_record(term.upper())):
-            return [record]
+        if IAID_PATTERN.fullmatch(term):
+            record = self.find_record(term.upper())
+            return [record] if record else []
 
-        client = CIIMClient(default_params={"q": term, "size": size})
-        results = client._extract_details(client.get(path="/search"))
-        exact = self.find_by_reference(term)
-        exact_iaids = {record["iaid"] for record in exact}
-        return exact + [r for r in results if r["iaid"] not in exact_iaids]
+        return self.find_by_reference(term, size=size)

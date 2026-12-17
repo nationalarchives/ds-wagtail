@@ -11,7 +11,7 @@ from .fields import RecordFormField
 class RecordChooserBlock(FieldBlock):
     """
     Chooser block for an externally-held record. Editors search CIIM by
-    IAID or search term, and the IAID of the chosen record is stored.
+    catalogue reference or IAID, and the IAID of the chosen record is stored.
     """
 
     def __init__(

@@ -21,7 +21,7 @@ class RecordFormField(forms.CharField):
         if CIIMClient().find_record(value) is None:
             raise ValidationError(
                 "No record with this IAID was found. Search for a record by "
-                "IAID or search term and select it from the results.",
+                "catalogue reference or IAID and select it from the results.",
                 code="record_not_found",
             )
         return value

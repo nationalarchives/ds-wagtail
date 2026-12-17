@@ -5,7 +5,7 @@ from django.urls import reverse
 class RecordChooserWidget(forms.TextInput):
     """
     A text input enhanced with a search-as-you-type picker that looks up records
-    in CIIM by IAID or search term. The input value is the record's IAID.
+    in CIIM by IAID or catalogue reference. The input value is the record's IAID.
     """
 
     class Media:
@@ -17,5 +17,5 @@ class RecordChooserWidget(forms.TextInput):
         attrs["data-record-chooser"] = ""
         attrs["data-search-url"] = reverse("ciim_record_search")
         attrs["autocomplete"] = "off"
-        attrs.setdefault("placeholder", "Search by IAID (e.g. C123) or search term")
+        attrs.setdefault("placeholder", "Search by catalogue reference or IAID")
         return attrs

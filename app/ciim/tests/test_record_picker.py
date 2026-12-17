@@ -1,5 +1,8 @@
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
+import responses
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -19,27 +22,40 @@ def _item(iaid, ref, title="A title"):
 
 
 class SearchRecordsTests(SimpleTestCase):
-    @patch.object(CIIMClient, "get")
-    def test_iaid_uses_exact_lookup(self, mock_get):
-        mock_get.return_value = {"data": [_item("C123", "WO 1/1")]}
+    @responses.activate
+    def test_iaid_uses_exact_lookup(self):
+        responses.get(
+            f"{settings.ROSETTA_API_URL.rstrip('/')}/get",
+            json={"data": [_item("C123", "WO 1/1")]},
+        )
         results = CIIMClient().search_records("c123")
         self.assertEqual(results[0]["iaid"], "C123")
-        mock_get.assert_called_once_with(path="/get")
+        self.assertEqual(len(responses.calls), 1)
+        params = parse_qs(urlsplit(responses.calls[0].request.url).query)
+        self.assertEqual(params["id"], ["C123"])
 
-    @patch.object(CIIMClient, "get")
-    def test_exact_reference_listed_first_without_duplicates(self, mock_get):
-        mock_get.side_effect = [
-            {
-                "data": [
-                    _item("C2", "WO 9/1/230", "<mark>Other</mark>"),
-                    _item("C1", "WO 9/1/23"),
-                ]
-            },
-            {"data": [_item("C1", "WO 9/1/23")]},
-        ]
-        results = CIIMClient().search_records("WO 9/1/23")
-        self.assertEqual([r["iaid"] for r in results], ["C1", "C2"])
-        self.assertEqual(results[1]["title"], "Other")
+    @responses.activate
+    def test_unknown_iaid_does_not_fall_back_to_search(self):
+        responses.get(f"{settings.ROSETTA_API_URL.rstrip('/')}/get", json={"data": []})
+        self.assertEqual(CIIMClient().search_records("C123"), [])
+        self.assertEqual(len(responses.calls), 1)
+
+    @responses.activate
+    def test_reference_uses_filter_not_free_text(self):
+        responses.get(
+            f"{settings.ROSETTA_API_URL.rstrip('/')}/search",
+            json={"data": [_item("C1", "MAF 73", "<mark>Title</mark>")]},
+        )
+        results = CIIMClient().search_records(" MAF   73 ", size=3)
+        self.assertEqual(results[0]["iaid"], "C1")
+        self.assertEqual(results[0]["title"], "Title")
+        self.assertEqual(len(responses.calls), 1)
+        params = parse_qs(urlsplit(responses.calls[0].request.url).query)
+        self.assertEqual(
+            params["filter"], ["@datatype.base:record", "referenceNumber:MAF 73"]
+        )
+        self.assertEqual(params["size"], ["3"])
+        self.assertNotIn("q", params)
 
     def test_blank_term_returns_nothing(self):
         self.assertEqual(CIIMClient().search_records("  "), [])
