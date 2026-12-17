@@ -1,19 +1,39 @@
 from wagtail import blocks
 from wagtail.api import APIField
-from wagtail.blocks import CharBlock
+from wagtail.blocks import FieldBlock
 
 from app.core.blocks.image import APIImageChooserBlock
 
 from .client import CIIMClient
+from .fields import RecordFormField
 
 
-class RecordChooserBlock(CharBlock):
+class RecordChooserBlock(FieldBlock):
     """
-    Custom chooser block for an externally-held record.
-
-    Chooser adapted from the example StreamField block implementation
-    from the Wagtail ChooserBlock.
+    Chooser block for an externally-held record. Editors search CIIM by
+    IAID or search term, and the IAID of the chosen record is stored.
     """
+
+    def __init__(
+        self,
+        required=True,
+        help_text=None,
+        max_length=50,
+        min_length=None,
+        validators=(),
+        **kwargs,
+    ):
+        self.field = RecordFormField(
+            required=required,
+            help_text=help_text,
+            max_length=max_length,
+            min_length=min_length,
+            validators=validators,
+        )
+        super().__init__(**kwargs)
+
+    def get_form_state(self, value):
+        return self.field.widget.format_value(value)
 
     def get_api_representation(self, value, context=None):
         default_params = {
