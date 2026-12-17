@@ -65,18 +65,18 @@ lxml = ["lxml"]
 
 [[package]]
 name = "boto3"
-version = "1.44.21"
+version = "1.44.22"
 description = "The AWS SDK for Python (Boto3)"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "boto3-1.44.21-py3-none-any.whl", hash = "sha256:a205e807ca85035f6984b2b10da71085e8bb0f7641e849f496bcddff9a3232a2"},
-    {file = "boto3-1.44.21.tar.gz", hash = "sha256:4fd91567b81c77f45ef55843998a1f8a9afe1cd76b5696564911ad8ef7917803"},
+    {file = "boto3-1.44.22-py3-none-any.whl", hash = "sha256:f73f5901153695f79837f01ba36e2f59e7289bf55da489e752805940c8648278"},
+    {file = "boto3-1.44.22.tar.gz", hash = "sha256:935fa4ec62e5dba5dda81175694249275b1c06a978d510de07670051428aff1d"},
 ]
 
 [package.dependencies]
-botocore = ">=1.44.21,<1.45.0"
+botocore = ">=1.44.22,<1.45.0"
 jmespath = ">=0.7.1,<2.0.0"
 s3transfer = ">=0.19.0,<0.20.0"
 
@@ -85,14 +85,14 @@ crt = ["botocore[crt] (>=1.21.0,<2.0a0)"]
 
 [[package]]
 name = "botocore"
-version = "1.44.21"
+version = "1.44.22"
 description = "Low-level, data-driven core of boto 3."
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "botocore-1.44.21-py3-none-any.whl", hash = "sha256:34ec56405f4fc3a55c26062c3cdf15dcd93b54e9fdceccbe44637560a66ae984"},
-    {file = "botocore-1.44.21.tar.gz", hash = "sha256:fef991323c5a2eb9beb64fbb90e955464596ff697aa5271edaa93e243139c354"},
+    {file = "botocore-1.44.22-py3-none-any.whl", hash = "sha256:fa327eefd8859c23fd0c0bc9868044f7ae60c180044c88fca077f54d37679d54"},
+    {file = "botocore-1.44.22.tar.gz", hash = "sha256:4a453149555deadb4a75ec8f40147f89b1e71c5d8260a66a7f8fd0f81a7fa7b2"},
 ]
 
 [package.dependencies]
@@ -1723,14 +1723,14 @@ wtforms = ["flask-wtf[email]"]
 
 [[package]]
 name = "tna-utilities"
-version = "1.11.0"
+version = "1.11.1"
 description = "A library of common National Archives Python functions"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "tna_utilities-1.11.0-py3-none-any.whl", hash = "sha256:e7a652a1e63dc597ced0fd58f73ead3a977bcf2e7bb127dc150cf35e2d99b3a5"},
-    {file = "tna_utilities-1.11.0.tar.gz", hash = "sha256:e6f31e83f35efef3f7985f0c50b1cdca06dc2bcaa0288194b8fc932586ad5a8b"},
+    {file = "tna_utilities-1.11.1-py3-none-any.whl", hash = "sha256:9ec2c386772f840ff12097e454c0d4551f77f9639df7e63c6691d7922a340ae2"},
+    {file = "tna_utilities-1.11.1.tar.gz", hash = "sha256:721a8ca51dce783cf8b270baf776682bd5c1d1eeb473f2f2721fafe27bfd1fc6"},
 ]
 
 [package.dependencies]
@@ -1952,4 +1952,4 @@ wand = ["Wand (>=0.6,<1.0)"]
 [metadata]
 lock-version = "2.1"
 python-versions = "~3.15"
-content-hash = "c373b60f869feea23c4aea34aba5cb361198a33c9fa81625c527a00122ddf9c5"
+content-hash = "6c97de929931fb26526ec0a4d9b14b7662aa845e54500a197890e1f90ebe913b"
