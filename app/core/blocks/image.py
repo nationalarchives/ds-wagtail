@@ -76,6 +76,16 @@ class ContentImageBlock(blocks.StructBlock):
         group = "Images"
 
 
+class ContentImageBlockWithLargerImage(ContentImageBlock):
+    image = APIImageChooserBlock(
+        rendition_size="max-1200x1200",
+        required=True,
+        additional_rendition_specs={
+            "large": {"size": "max-2000x2000", "jpeg_quality": 80, "webp_quality": 90}
+        },
+    )
+
+
 class ImageGalleryBlock(blocks.StructBlock):
     title = blocks.CharBlock(required=False)
     description = APIRichTextBlock(
