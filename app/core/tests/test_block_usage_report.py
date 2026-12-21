@@ -89,5 +89,85 @@ class BlockUsageReportTests(TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        mocked.assert_called_once_with(specific_block="paragraph")
+        mocked.assert_called_once()
+        self.assertEqual(
+            mocked.call_args.kwargs["specific_block"],
+            "paragraph",
+        )
         self.assertEqual(response.context["selected_block"], "paragraph")
+        self.assertContains(response, "No blocks found for the current filter.")
+
+    def test_block_usage_report_surfaces_processing_errors(self):
+        self.client.force_login(self.superuser)
+
+        class TestModel:
+            __name__ = "BrokenPage"
+
+        class TestField:
+            name = "body"
+
+        def usage_with_error(*args, **kwargs):
+            kwargs["error_log"](
+                TestModel, TestField(), ValueError("invalid stream data")
+            )
+            return {}
+
+        with (
+            patch(
+                "app.core.admin_views.get_block_type_names",
+                return_value=[],
+            ),
+            patch(
+                "app.core.admin_views.get_block_usage_with_pages",
+                side_effect=usage_with_error,
+            ),
+        ):
+            response = self.client.get(reverse("block_usage_report"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Some StreamFields could not be processed:",
+        )
+        self.assertEqual(
+            response.context["processing_errors"],
+            ["TestModel.body: invalid stream data"],
+        )
+
+    def test_block_usage_report_handles_invalid_page_numbers(self):
+        self.client.force_login(self.superuser)
+
+        usage = {
+            f"Page{index}.body": {
+                "paragraph": {
+                    "count": 1,
+                    "pages": [],
+                }
+            }
+            for index in range(6)
+        }
+
+        with (
+            patch(
+                "app.core.admin_views.get_block_type_names",
+                return_value=["paragraph"],
+            ),
+            patch(
+                "app.core.admin_views.get_block_usage_with_pages",
+                return_value=usage,
+            ),
+        ):
+            invalid_response = self.client.get(
+                reverse("block_usage_report"),
+                {"page": "not-a-number"},
+            )
+            out_of_range_response = self.client.get(
+                reverse("block_usage_report"),
+                {"page": "999"},
+            )
+
+        self.assertEqual(invalid_response.context["page_obj"].number, 1)
+        self.assertEqual(
+            out_of_range_response.context["page_obj"].number,
+            out_of_range_response.context["page_obj"].paginator.num_pages,
+        )

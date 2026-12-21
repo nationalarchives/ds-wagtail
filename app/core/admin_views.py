@@ -1,7 +1,7 @@
 from django.apps import apps
 from django.conf import settings
 from django.core.cache import cache
-from django.core.paginator import Paginator
+from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.shortcuts import render
 from django.utils.encoding import force_str
 from wagtail.admin.auth import require_admin_access
@@ -148,7 +148,15 @@ def tree_explorer_view(request):
 def block_usage_report_view(request):
     """Render a block usage report for all StreamFields in the site."""
     selected_block = request.GET.get("block") or ""
-    block_usage = get_block_usage_with_pages(specific_block=selected_block or None)
+    processing_errors = []
+
+    def log_processing_error(model, field, exc):
+        processing_errors.append(f"{model.__name__}.{field.name}: {exc!s}")
+
+    block_usage = get_block_usage_with_pages(
+        specific_block=selected_block or None,
+        error_log=log_processing_error,
+    )
     block_labels = get_block_type_labels()
     block_type_names = get_block_type_names()
 
@@ -193,8 +201,10 @@ def block_usage_report_view(request):
     page_num = request.GET.get("page", 1)
     try:
         page_obj = paginator.page(page_num)
-    except Exception:  # noqa: BLE001
+    except PageNotAnInteger:
         page_obj = paginator.page(1)
+    except EmptyPage:
+        page_obj = paginator.page(paginator.num_pages)
 
     return render(
         request,
@@ -204,5 +214,6 @@ def block_usage_report_view(request):
             "total_blocks": total_blocks,
             "block_type_options": block_type_options,
             "selected_block": selected_block,
+            "processing_errors": processing_errors,
         },
     )

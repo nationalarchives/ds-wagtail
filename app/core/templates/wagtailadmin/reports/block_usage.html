@@ -7,6 +7,17 @@
     {% include "wagtailadmin/shared/header.html" with title=_("Block usage report") icon="terminal" %}
 
     <div class="nice-padding">
+        {% if processing_errors %}
+            <div class="help-block help-critical">
+                <strong>{% trans "Some StreamFields could not be processed:" %}</strong>
+                <ul>
+                    {% for error in processing_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
         <form method="get" class="w-form-width" style="margin-bottom: 1rem;">
             <div class="field">
                 <label class="w-field__label" for="block-filter">{% trans "Block type filter" %}</label>
@@ -86,6 +97,7 @@
                     </div>
                 </div>
             {% endif %}
+        {% else %}
             <p>{% trans "No blocks found for the current filter." %}</p>
         {% endif %}
     </div>
