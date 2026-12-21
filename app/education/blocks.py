@@ -4,7 +4,7 @@ from wagtail import blocks
 from app.core.blocks import (
     APIRichTextBlock,
     ContactBlock,
-    ContentImageBlock,
+    ContentImageBlockWithLargerImage,
     ContentTableBlock,
     DescriptionListBlock,
     FeaturedExternalLinkBlock,
@@ -22,7 +22,7 @@ from app.media.blocks import MediaBlock
 
 
 class SourceMediaBlock(blocks.StreamBlock):
-    image = ContentImageBlock()
+    image = ContentImageBlockWithLargerImage()
     media = MediaBlock()
     youtube_video = YouTubeBlock()
 

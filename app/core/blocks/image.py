@@ -61,7 +61,7 @@ class APIImageChooserBlock(ImageChooserBlock):
 
 
 class ContentImageBlock(blocks.StructBlock):
-    image = APIImageChooserBlock(rendition_size="max-900x900", required=True)
+    image = APIImageChooserBlock(rendition_size="max-1200x1200", required=True)
     caption = APIRichTextBlock(
         features=["bold", "italic", "link"],
         help_text="If provided, displays directly below the image. Can be used to specify sources, transcripts or "
@@ -74,6 +74,16 @@ class ContentImageBlock(blocks.StructBlock):
         label = "Image"
         icon = "image"
         group = "Images"
+
+
+class ContentImageBlockWithLargerImage(ContentImageBlock):
+    image = APIImageChooserBlock(
+        rendition_size="max-1200x1200",
+        required=True,
+        additional_rendition_specs={
+            "large": {"size": "max-2000x2000", "jpeg_quality": 80, "webp_quality": 90}
+        },
+    )
 
 
 class ImageGalleryBlock(blocks.StructBlock):

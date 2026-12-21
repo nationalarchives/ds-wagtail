@@ -7,6 +7,7 @@ from app.core.blocks import (
     ContactBlock,
     ContentImageBlock,
     ContentTableBlock,
+    DescriptionListBlock,
     DocumentsBlock,
     FeaturedExternalLinkBlock,
     FeaturedPageBlock,
@@ -26,6 +27,7 @@ class SectionContentBlock(blocks.StreamBlock):
     call_to_action = CallToActionBlock()
     code = CodeBlock()
     contact = ContactBlock()
+    description_list = DescriptionListBlock()
     document = DocumentsBlock()
     featured_external_link = FeaturedExternalLinkBlock()
     featured_page = FeaturedPageBlock()

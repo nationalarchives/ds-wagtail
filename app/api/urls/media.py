@@ -38,6 +38,7 @@ class CustomMediaAPIViewSet(MediaAPIViewSet):
         "date",
         "created_at",
         "duration",
+        "created_at",
         "subtitles_file",
         "subtitles_file_full_url",
         "chapters",

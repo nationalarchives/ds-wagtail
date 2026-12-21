@@ -494,16 +494,6 @@ class EventPage(RequiredHeroImageMixin, ContentWarningMixin, BasePageWithRequire
         """
         return self.get_children().type(EventSupplementaryPage).first()
 
-    def serializable_data(self):
-        # Keep aggregated field values out of revision content
-
-        data = super().serializable_data()
-
-        for field_name in ("start_date", "end_date"):
-            data.pop(field_name, None)
-
-        return data
-
     def with_content_json(self, content):
         """
         Overrides Page.with_content_json() to ensure page's `start_date` and `end_date`

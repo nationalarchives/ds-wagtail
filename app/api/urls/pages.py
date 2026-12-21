@@ -1,7 +1,6 @@
 import logging
 
 from django.conf import settings
-from django.db.models import Q
 from django.http import Http404
 from django.urls import path
 from django.utils.crypto import constant_time_compare
@@ -19,13 +18,18 @@ from wagtail.api.v2.filters import (
 )
 from wagtail.api.v2.utils import BadRequestError
 from wagtail.api.v2.views import PagesAPIViewSet
-from wagtail.contrib.redirects.models import Redirect
 from wagtail.models import Page, PageViewRestriction, Site
 
 from app.api.permissions import IsAPITokenAuthenticated
-from app.core.serializers.pages import DefaultPageSerializer, PageSitemapSerializer
+from app.core.serializers.pages import (
+    DefaultPageSerializer,
+    PageSitemapSerializer,
+    prefetch_page_relations,
+)
 
 from ..filters import AliasFilter, DescendantOfPathFilter
+
+# from wagtail.contrib.redirects.models import Redirect
 
 logger = logging.getLogger(__name__)
 
@@ -70,8 +74,12 @@ class CustomPagesAPIViewSet(PagesAPIViewSet):
             queryset = queryset.filter(author_tags__author=request.GET["author"])
 
         self.check_query_parameters(queryset)
+        if queryset.model is Page:
+            # Search wraps the queryset - specific pages are fetched when pagination evaluates it.
+            queryset = queryset.specific()
         queryset = self.filter_queryset(queryset)
         queryset = self.paginate_queryset(queryset)
+        prefetch_page_relations(queryset)
         serializer = DefaultPageSerializer(queryset, many=True)
         return self.get_paginated_response(serializer.data)
 
@@ -99,24 +107,6 @@ class CustomPagesAPIViewSet(PagesAPIViewSet):
         restrictions = instance.get_view_restrictions()
         serializer = self.get_serializer(instance)
         data = serializer.data
-        breadcrumbs = [
-            {
-                "text": ("Home" if page.url == "/" else page.short_title or page.title),
-                "href": page.url,
-            }
-            for page in instance.get_ancestors().order_by("depth").specific(defer=True)
-            if page.url
-        ]
-        if "meta" in data:
-            data["meta"].update(
-                {
-                    "breadcrumbs": breadcrumbs,
-                }
-            )
-        else:
-            data["meta"] = {
-                "breadcrumbs": breadcrumbs,
-            }
         if not restrictions:
             return Response(data)
         restricted_data = {
@@ -228,29 +218,32 @@ class CustomPagesAPIViewSet(PagesAPIViewSet):
 
         if "html_path" in request.GET and site is not None:
             path = request.GET["html_path"]
+            path = f"/{path.strip('/')}"
 
-            redirect_queryset = Redirect.objects.all()
-            redirects = redirect_queryset.filter(
-                Q(old_path=path)
-                | Q(old_path=path.strip("/"))
-                | Q(old_path=f"/{path.strip('/')}")
-                | Q(old_path=f"{path.strip('/')}/")
-                | Q(old_path=f"/{path.strip('/')}/")
-            )
-            if (
-                redirects.exists()
-                and redirects.get().redirect_page
-                and (new_path := redirects.get().redirect_page.url)
-            ):
-                logger.info(f"Redirect detected: {path} ---> {new_path}")
-                path = new_path
+            # redirect_queryset = Redirect.objects.all()
+            # redirects = redirect_queryset.filter(old_path=path).filter(
+            #     Q(site=site) | Q(site=None)
+            # )
+            # redirect_page_id = None
+
+            # if (
+            #     redirects.exists()
+            #     and redirects.get().redirect_page
+            #     and (new_path := redirects.get().redirect_page.url)
+            # ):
+            #     logger.info(f"Redirect detected: {path} ---> {new_path}")
+            #     redirect_page_id = redirects.get().redirect_page_id
+            #     path = urlsplit(new_path).path
 
             path_components = [component for component in path.split("/") if component]
 
             try:
-                page, _, _ = site.root_page.specific.route(request, path_components)
+                page, _, _ = site.root_page.route(request, path_components)
             except Http404:
                 return None
+
+            # if redirect_page_id is not None and page.id != redirect_page_id:
+            #     return None
 
             if queryset.filter(id=page.id).exists():
                 return page

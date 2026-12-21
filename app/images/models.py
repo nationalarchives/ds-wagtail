@@ -12,6 +12,7 @@ from wagtail.images.models import AbstractImage, AbstractRendition, Image
 from wagtail.search import index
 
 from app.core.serializers import RichTextSerializer
+from app.core.serializers.images import _extract_file_size, _extract_file_type
 
 
 class TranscriptionHeadingChoices(models.TextChoices):
@@ -52,7 +53,7 @@ class CustomImage(ClusterableModel, AbstractImage):
     copyright = RichTextField(
         verbose_name="copyright",
         blank=True,
-        max_length=200,
+        max_length=300,
         help_text="Credit for images not owned by TNA. Do not include the copyright symbol.",
         features=settings.INLINE_RICH_TEXT_FEATURES,
     )
@@ -68,7 +69,6 @@ class CustomImage(ClusterableModel, AbstractImage):
         verbose_name="transcript",
         features=["bold", "italic", "ol", "ul"],
         blank=True,
-        max_length=4500,
         help_text="If the image contains text consider adding a transcript.",
     )
 
@@ -84,7 +84,6 @@ class CustomImage(ClusterableModel, AbstractImage):
         verbose_name="translation",
         features=["bold", "italic", "ol", "ul"],
         blank=True,
-        max_length=4500,
         help_text="An optional English / Modern English translation of the transcription.",
     )
 
@@ -104,6 +103,21 @@ class CustomImage(ClusterableModel, AbstractImage):
         help_text="An optional alternative format of the image, e.g. a spreadsheet.",
         validators=[FileExtensionValidator(["csv", "xlsx", "xls"])],
     )
+
+    @cached_property
+    def alternative_format_data(self):
+        if item := self.alternative_format:
+            return {
+                "heading": self.get_alternative_format_heading_display(),
+                "url": item.url,
+                "full_url": (settings.WAGTAILAPI_MEDIA_BASE_URL + item.path)
+                if item
+                else None,
+                "file_type": _extract_file_type(item),
+                "file_size": _extract_file_size(item),
+            }
+
+        return None
 
     @cached_property
     def usage_count(self):
@@ -142,8 +156,7 @@ class CustomImage(ClusterableModel, AbstractImage):
         APIField("transcription", serializer=RichTextSerializer()),
         APIField("translation_heading"),
         APIField("translation", serializer=RichTextSerializer()),
-        APIField("alternative_format_heading"),
-        APIField("alternative_format"),
+        APIField("alternative_format_data"),
     ]
 
     admin_form_fields = Image.admin_form_fields + (
