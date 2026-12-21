@@ -12,5 +12,4 @@ if settings.SENTRY_DSN:
         integrations=[DjangoIntegration()],
         sample_rate=settings.SENTRY_SAMPLE_RATE,
         traces_sample_rate=settings.SENTRY_SAMPLE_RATE,
-        profiles_sample_rate=settings.SENTRY_SAMPLE_RATE,
     )

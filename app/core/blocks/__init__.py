@@ -9,6 +9,7 @@ from .featured_content import (
 from .image import (
     APIImageChooserBlock,
     ContentImageBlock,
+    ContentImageBlockWithLargerImage,
     ImageGalleryBlock,
     PartnerLogoChooserBlock,
     PartnerLogoListBlock,
@@ -39,6 +40,7 @@ __all__ = [
     "CodeBlock",
     "ContactBlock",
     "ContentImageBlock",
+    "ContentImageBlockWithLargerImage",
     "ContentTableBlock",
     "DescriptionListBlock",
     "DetailsBlock",
