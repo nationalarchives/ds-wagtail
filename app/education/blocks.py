@@ -64,6 +64,7 @@ class TeachersNotesBlock(blocks.StreamBlock):
     description_list = DescriptionListBlock()
     paragraph = ParagraphBlock()
     sub_heading = SubHeadingBlock()
+    table = ContentTableBlock()
     inset_text = InsetTextBlock()
     quote = QuoteBlock()
 
